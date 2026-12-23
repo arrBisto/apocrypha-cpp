@@ -33,6 +33,7 @@ jobs:
           trap 'rm -rf "${SYMENGINE_TMP}"' EXIT
           git clone --depth 1 --branch v0.13.0 https://github.com/symengine/symengine.git "${SYMENGINE_TMP}/symengine"
           cmake -S "${SYMENGINE_TMP}/symengine" -B "${SYMENGINE_TMP}/build" -G Ninja \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_TESTS=OFF \
             -DBUILD_BENCHMARKS=OFF \
