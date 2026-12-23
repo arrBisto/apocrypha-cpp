@@ -50,20 +50,22 @@ uint64_t align_up_page(uint64_t size) noexcept {
 
 class BasicGuard {
 public:
-    BasicGuard() noexcept {
-        basic_new_stack(val_);
-    }
+    BasicGuard() noexcept : ptr_(basic_new_heap()) {}
     ~BasicGuard() noexcept {
-        basic_free_stack(val_);
+        if (ptr_ != nullptr) {
+            basic_free_heap(ptr_);
+            ptr_ = nullptr;
+        }
     }
     BasicGuard(const BasicGuard&) = delete;
     BasicGuard& operator=(const BasicGuard&) = delete;
 
-    basic_struct* ptr() noexcept { return val_; }
-    const basic_struct* cptr() const noexcept { return val_; }
+    [[nodiscard]] bool valid() const noexcept { return ptr_ != nullptr; }
+    [[nodiscard]] basic_struct* ptr() noexcept { return ptr_; }
+    [[nodiscard]] const basic_struct* cptr() const noexcept { return ptr_; }
 
 private:
-    basic val_{};
+    basic_struct* ptr_ = nullptr;
 };
 
 class FdGuard {
@@ -182,6 +184,9 @@ ApocryphaStatus handle_math_simplify(
 
     BasicGuard parsed{};
     BasicGuard result{};
+    if (!parsed.valid() || !result.valid()) {
+        return ApocryphaStatus::ERR_OUT_OF_SPACE;
+    }
 
     if (expr_str.size() > 6U && expr_str.compare(0U, 5U, "diff(") == 0 && expr_str.back() == ')') {
         const std::string inner = expr_str.substr(5U, expr_str.size() - 6U);
@@ -198,6 +203,9 @@ ApocryphaStatus handle_math_simplify(
             return ApocryphaStatus::ERR_VERIFICATION_FAILED;
         }
         BasicGuard sym{};
+        if (!sym.valid()) {
+            return ApocryphaStatus::ERR_OUT_OF_SPACE;
+        }
         if (symbol_set(sym.ptr(), var.c_str()) != SYMENGINE_NO_EXCEPTION) {
             return ApocryphaStatus::ERR_VERIFICATION_FAILED;
         }
@@ -268,6 +276,9 @@ ApocryphaStatus handle_math_verify(
     BasicGuard b_diff{};
     BasicGuard b_exp{};
     BasicGuard b_zero{};
+    if (!b_lhs.valid() || !b_rhs.valid() || !b_diff.valid() || !b_exp.valid() || !b_zero.valid()) {
+        return ApocryphaStatus::ERR_OUT_OF_SPACE;
+    }
 
     if (basic_parse(b_lhs.ptr(), lhs.c_str()) != SYMENGINE_NO_EXCEPTION ||
         basic_parse(b_rhs.ptr(), rhs.c_str()) != SYMENGINE_NO_EXCEPTION) {
