@@ -1,0 +1,6 @@
+{
+  "name": "apocrypha-cpp",
+  "description": "Zero-Copy Virtual Context & Cognitive Paging Engine (C++20 / ARM64 NEON / POSIX mmap / AF_UNIX verifier daemon).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
