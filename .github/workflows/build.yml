@@ -25,9 +25,23 @@ jobs:
             pkg-config \
             cmake \
             ninja-build \
-            libunicorn-dev \
+            git \
+            libgmp-dev \
             libcapstone-dev \
-            libsymengine-dev
+            libunicorn-dev
+          SYMENGINE_TMP="$(mktemp -d)"
+          trap 'rm -rf "${SYMENGINE_TMP}"' EXIT
+          git clone --depth 1 --branch v0.13.0 https://github.com/symengine/symengine.git "${SYMENGINE_TMP}/symengine"
+          cmake -S "${SYMENGINE_TMP}/symengine" -B "${SYMENGINE_TMP}/build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTS=OFF \
+            -DBUILD_BENCHMARKS=OFF \
+            -DBUILD_SHARED_LIBS=ON \
+            -DWITH_SYMENGINE_THREAD_SAFE=ON \
+            -DCMAKE_INSTALL_PREFIX=/usr/local
+          cmake --build "${SYMENGINE_TMP}/build" --parallel
+          sudo cmake --install "${SYMENGINE_TMP}/build"
+          sudo ldconfig
 
       - name: Configure CMake
         run: |
